@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import usuarioRouter from "./routes/usuarioRouter.js";
 import carteiraRouter from "./routes/carteiraRouter.js";
+import chavePixRouter from "./routes/chavePixRouter.js";
 
 const app = express();
 
@@ -10,6 +11,7 @@ app.use(express.json());
 
 app.use("/api", usuarioRouter);
 app.use("/api", carteiraRouter);
+app.use("/api", chavePixRouter)
 
 app.get("/api/teste", (_req, res) => {
     res.status(200).json({

@@ -8,7 +8,7 @@ export async function buscarCarteiraController(req: Request, res: Response): Pro
         throw new AppError("Usuário não autenticado!", 401);
     }
     
-    const usuarioId = req.usuario?.id;
+    const usuarioId = req.usuario.id;
 
     const resultado = await buscarCarteiraService(usuarioId);
 
