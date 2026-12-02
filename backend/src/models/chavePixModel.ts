@@ -9,6 +9,13 @@ interface ChavePixRow extends RowDataPacket {
     carteira_id: number;
 };
 
+interface ChavePixListaRow extends RowDataPacket {
+    id: number;
+    chave_pix: string;
+    tipo: TipoChavePix;
+    criado_em: Date;
+};
+
 export async function buscarChavePix(chavePix: string): Promise<ChavePixRow | null> {
     const [resultado] = await pool.execute<ChavePixRow[]>(`
         SELECT id, carteira_id FROM chaves_pix
@@ -25,4 +32,14 @@ export async function criarChavePix(carteiraId: number, tipo: TipoChavePix, chav
     `, [carteiraId, tipo, chave]);
 
     return resultado.insertId;
+};
+
+export async function listarChavePixPorCarteira(carteiraId: number): Promise<ChavePixListaRow[]>{
+    const [resultado] = await pool.execute<ChavePixListaRow[]>(`
+        SELECT id, chave_pix, tipo, criado_em FROM chaves_pix
+        WHERE carteira_id = ?
+        ORDER BY criado_em DESC
+    `, [carteiraId]);
+
+    return resultado;
 };
