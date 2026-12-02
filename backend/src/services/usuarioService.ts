@@ -56,7 +56,7 @@ export async function cadastrarUsuarioService(dados: CadastroUsuarioDTO): Promis
 
     } finally {
         conn.release();
-    }
+    };
 };
 
 export async function loginUsuarioService(dados: LoginUsuarioDTO): Promise<{token: string; usuario: { id:number; nome: string; email: string; };}> {

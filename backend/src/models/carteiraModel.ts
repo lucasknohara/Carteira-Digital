@@ -26,3 +26,22 @@ export async function buscarCarteiraPorUsuarioId(usuarioId: number): Promise<Car
 
     return resultado[0] ?? null;
 };
+
+export async function buscarCarteiraParaTransferencia(carteiraId: number, conn: PoolConnection): Promise<CarteiraRow | null> {
+    const [resultado] = await conn.execute<CarteiraRow[]>(`
+        SELECT id, usuario_id, saldo_em_centavos FROM carteiras
+        WHERE id = ?
+        LIMIT 1
+        FOR UPDATE
+    `, [carteiraId]);
+
+    return resultado[0] ?? null;
+};
+
+export async function atualizarSaldoCarteira(carteiraId: number, novoSaldo: string, conn: PoolConnection): Promise<void> {
+    await conn.execute(`
+        UPDATE carteiras 
+        SET saldo_em_centavos = ?
+        WHERE id = ?
+    `, [novoSaldo, carteiraId]);
+};

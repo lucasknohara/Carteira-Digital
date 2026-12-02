@@ -1,0 +1,1 @@
+export type TipoLedger = "CREDIT" | "DEBIT";
