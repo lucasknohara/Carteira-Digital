@@ -11,7 +11,7 @@ interface LancamentoExtratoRow extends RowDataPacket {
     valor_em_centavos: string;
     descricao: string | null;
     status: StatusTransferencia;
-    carteira_contraparte_id: number;
+    chave_pix_destino: string | null;
     criado_em: Date;
 };
 
@@ -30,15 +30,7 @@ export async function criarLancamentoLedger(transferenciaId: number, carteiraId:
 
 export async function listarLancamentosPorCarteira(carteiraId: number, limit: number, offset: number): Promise<LancamentoExtratoRow[]> {
     const [resultado] = await pool.execute<LancamentoExtratoRow[]>(`
-        SELECT l.id, l.transferencia_id, l.tipo, l.valor_em_centavos, t.descricao, t.status, l.criado_em,
-
-        CASE
-            WHEN l.tipo = 'DEBIT'
-                THEN t.carteira_destino_id
-            WHEN l.tipo = 'CREDIT'
-                THEN t.carteira_origem_id
-        END AS carteira_contraparte_id
-        
+        SELECT l.id, l.transferencia_id, l.tipo, l.valor_em_centavos, t.descricao, t.status, t.chave_pix_destino, l.criado_em
         FROM ledge l
         INNER JOIN transferencias t ON l.transferencia_id = t.id
         WHERE l.carteira_id = ?

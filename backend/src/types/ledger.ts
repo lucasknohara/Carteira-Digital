@@ -9,7 +9,7 @@ export interface ExtratoLancamentoDTO {
     valorEmCentavos: string;
     descricao: string | null;
     status: StatusTransferencia;
-    carteiraContraparteId: number;
+    chavePixDestino: string | null;
     criadoEm: string;
 };
 

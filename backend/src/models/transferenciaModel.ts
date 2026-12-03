@@ -7,6 +7,7 @@ interface TransferenciaRow extends RowDataPacket {
     id: number;
     carteira_origem_id: number;
     carteira_destino_id: number;
+    chave_pix_destino: string | null;
     valor_em_centavos: string;
     descricao: string | null;
     status: StatusTransferencia;
@@ -15,22 +16,23 @@ interface TransferenciaRow extends RowDataPacket {
 export async function criarTransferencia(
     carteiraOrigemId: number, 
     carteiraDestinoId: number, 
+    chavePixDestino: string,
     valorEmCentavos: string, 
     descricao: string | null,
-    idempotencyKey: string, 
+    idempotencyKey: string,
     conn: PoolConnection
 ): Promise<number> {
     const [resultado] = await conn.execute<ResultSetHeader>(`
-        INSERT INTO transferencias (carteira_origem_id, carteira_destino_id, valor_em_centavos, descricao, idempotency_key)
-        VALUES (?, ?, ?, ?, ?)
-    `, [carteiraOrigemId, carteiraDestinoId, valorEmCentavos, descricao, idempotencyKey]);
+        INSERT INTO transferencias (carteira_origem_id, carteira_destino_id, chave_pix_destino, valor_em_centavos, descricao, idempotency_key)
+        VALUES (?, ?, ?, ?, ?, ?)
+    `, [carteiraOrigemId, carteiraDestinoId, chavePixDestino, valorEmCentavos, descricao, idempotencyKey]);
 
     return resultado.insertId;
 };
 
 export async function buscarTransferenciaPorIdempotencia(carteiraOrigemId: number, idempotencyKey: string, conn: PoolConnection): Promise<TransferenciaRow | null> {
     const [resultado] = await conn.execute<TransferenciaRow[]>(`
-        SELECT id, carteira_origem_id, carteira_destino_id, valor_em_centavos, descricao, status FROM transferencias
+        SELECT id, carteira_origem_id, carteira_destino_id, chave_pix_destino, valor_em_centavos, descricao, status FROM transferencias
         WHERE idempotency_key = ? AND carteira_origem_id = ?
     `, [idempotencyKey, carteiraOrigemId]);
 

@@ -4,7 +4,7 @@ import { cadastrarChavePixController, listarChavesPixPorCarteiraController } fro
 
 const router = Router();
 
-router.post("/pix/chave", autenticarUsuario, cadastrarChavePixController);
+router.post("/pix/chaves", autenticarUsuario, cadastrarChavePixController);
 router.get("/pix/chaves", autenticarUsuario, listarChavesPixPorCarteiraController);
 
 export default router;

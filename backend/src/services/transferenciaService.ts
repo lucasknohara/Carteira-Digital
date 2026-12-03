@@ -115,6 +115,7 @@ export async function realizarTransferenciaService(usuarioId: number, dados: Cri
         if (transferenciaExistente !== null) {
             const mesmaSolicitacao =
                 transferenciaExistente.carteira_destino_id === carteiraDestinoId &&
+                transferenciaExistente.chave_pix_destino === chavePixDestino &&
                 BigInt(transferenciaExistente.valor_em_centavos) === valor &&
                 (transferenciaExistente.descricao ?? null) === descricao;
 
@@ -147,7 +148,7 @@ export async function realizarTransferenciaService(usuarioId: number, dados: Cri
             throw new AppError("Saldo da carteira de destino excede o limite permitido!", 422);
         }
 
-        const transferenciaId = await criarTransferencia(carteiraOrigemId, carteiraDestinoId, valor.toString(), descricao, chaveIdempotencia, conn);
+        const transferenciaId = await criarTransferencia(carteiraOrigemId, carteiraDestinoId, chavePixDestino, valor.toString(), descricao, chaveIdempotencia, conn);
 
         await atualizarSaldoCarteira(carteiraOrigemId, novoSaldoOrigem.toString(), conn);
 

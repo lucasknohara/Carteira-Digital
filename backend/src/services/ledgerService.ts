@@ -36,7 +36,7 @@ export async function listarExtratoService(usuarioId: number, pagina: number, li
         valorEmCentavos: lancamento.valor_em_centavos,
         descricao: lancamento.descricao,
         status: lancamento.status,
-        carteiraContraparteId: lancamento.carteira_contraparte_id,
+        chavePixDestino: lancamento.chave_pix_destino,
         criadoEm: lancamento.criado_em.toISOString()
     }));
 
