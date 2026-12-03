@@ -15,6 +15,10 @@ interface LancamentoExtratoRow extends RowDataPacket {
     criado_em: Date;
 };
 
+interface ContagemLancamentosRow extends RowDataPacket {
+    total: string;
+};
+
 export async function criarLancamentoLedger(transferenciaId: number, carteiraId: number, tipo: TipoLedger, valorEmCentavos: string, conn: PoolConnection): Promise<number> {
     const [resultado] = await conn.execute<ResultSetHeader>(`
         INSERT INTO ledge (transferencia_id, carteira_id, tipo, valor_em_centavos)
@@ -24,7 +28,7 @@ export async function criarLancamentoLedger(transferenciaId: number, carteiraId:
     return resultado.insertId;
 };
 
-export async function listarLancamentosPorCarteira(carteiraId: number): Promise<LancamentoExtratoRow[]> {
+export async function listarLancamentosPorCarteira(carteiraId: number, limit: number, offset: number): Promise<LancamentoExtratoRow[]> {
     const [resultado] = await pool.execute<LancamentoExtratoRow[]>(`
         SELECT l.id, l.transferencia_id, l.tipo, l.valor_em_centavos, t.descricao, t.status, l.criado_em,
 
@@ -38,8 +42,26 @@ export async function listarLancamentosPorCarteira(carteiraId: number): Promise<
         FROM ledge l
         INNER JOIN transferencias t ON l.transferencia_id = t.id
         WHERE l.carteira_id = ?
-        ORDER BY l.criado_em DESC, l.id DESC;
-    `, [carteiraId]);
+        ORDER BY l.criado_em DESC, l.id DESC
+        LIMIT ?
+        OFFSET ?
+    `, [carteiraId, limit, offset]);
 
     return resultado;
+};
+
+export async function contarLancamentosPorCarteira(carteiraId: number): Promise<number> {
+    const [resultado] = await pool.execute<ContagemLancamentosRow[]>(`
+        SELECT COUNT(*) AS total
+        FROM ledge
+        WHERE carteira_id = ?
+    `, [carteiraId]);
+
+    const total = Number(resultado[0].total);
+
+    if (!Number.isSafeInteger(total)) {
+        throw new Error("Quantidade de lançamentos inválida!");
+    }
+
+    return total;
 };

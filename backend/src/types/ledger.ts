@@ -12,3 +12,13 @@ export interface ExtratoLancamentoDTO {
     carteiraContraparteId: number;
     criadoEm: string;
 };
+
+export interface ExtratoPaginadoDTO {
+    lancamentos: ExtratoLancamentoDTO[];
+    paginacao: {
+        pagina: number;
+        limite: number;
+        total: number;
+        totalPaginas: number;
+    };
+};
